@@ -1,9 +1,5 @@
 import type { SudokuBoard } from './sudokuTypes';
 
-/**
- * Validates the entire Sudoku board for duplicates in rows, columns, and 3x3 boxes.
- * Returns true if the board is valid, false otherwise.
- */
 export function validateBoard(board: SudokuBoard): boolean {
   // Check dimensions
   if (board.length !== 9 || board.some(row => row.length !== 9)) {
@@ -15,6 +11,10 @@ export function validateBoard(board: SudokuBoard): boolean {
     const rowValues = board[row];
     const seen = new Set<number>();
     for (const num of rowValues) {
+      // Validate cell value
+      if (typeof num !== 'number' || num < 0 || num > 9 || !Number.isInteger(num)) {
+        return false;
+      }
       if (num !== 0 && seen.has(num)) {
         return false;
       }
@@ -29,6 +29,10 @@ export function validateBoard(board: SudokuBoard): boolean {
     const columnValues = board.map(row => row[col]);
     const seen = new Set<number>();
     for (const num of columnValues) {
+      // Validate cell value
+      if (typeof num !== 'number' || num < 0 || num > 9 || !Number.isInteger(num)) {
+        return false;
+      }
       if (num !== 0 && seen.has(num)) {
         return false;
       }
@@ -49,6 +53,10 @@ export function validateBoard(board: SudokuBoard): boolean {
       }
       const seen = new Set<number>();
       for (const num of boxValues) {
+        // Validate cell value
+        if (typeof num !== 'number' || num < 0 || num > 9 || !Number.isInteger(num)) {
+          return false;
+        }
         if (num !== 0 && seen.has(num)) {
           return false;
         }
@@ -62,10 +70,6 @@ export function validateBoard(board: SudokuBoard): boolean {
   return true;
 }
 
-/**
- * Checks if the Sudoku board is completely and correctly solved.
- * A solved board has no empty cells (all 1-9) and is valid.
- */
 export function isSolved(board: SudokuBoard): boolean {
   return validateBoard(board) && board.every(row => row.every(cell => cell !== 0));
 }
