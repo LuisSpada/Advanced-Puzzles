@@ -174,4 +174,4 @@ Check `git status` and the final diff, rerun relevant checks, and commit the sta
 
 ---
 
-**[← Previous: P05](P05-sudoku-board-ui.md) | [Back to top ↑](#p06---sudoku-ui-styling-and-visual-verification) | [Prompt index](../ai-prompts.md)**
+**[← Previous: P05](P05-sudoku-board-ui.md) | [Back to top ↑](#p06---sudoku-ui-styling-and-visual-verification) | [Prompt index](../ai-prompts.md) | [Next: P07 →](P07-model-transition.md)**

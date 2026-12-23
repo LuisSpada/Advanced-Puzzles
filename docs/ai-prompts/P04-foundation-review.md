@@ -181,4 +181,4 @@ Before merging: check the Git diff, ensure this documentation is saved, run `npx
 
 ---
 
-**[â† Previous: P03](P03-logic-corrections.md) | [Back to top ↑](#p04---independent-sudoku-foundation-review) | [Next: P05 →](P05-sudoku-board-ui.md)**
+**[â† Previous: P03](P03-logic-corrections.md) | [Back to top ↑](#p04---independent-sudoku-foundation-review) | [Prompt index](../ai-prompts.md) | [Next: P05 →](P05-sudoku-board-ui.md)**

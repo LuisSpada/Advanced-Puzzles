@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { validateBoard, isSolved } from './sudokuLogic';
+import { validateBoard, isSolved, getConflictingCells } from './sudokuLogic';
 import type { SudokuBoard } from './sudokuTypes';
 
 const createEmptyBoard = (): SudokuBoard =>
@@ -174,5 +174,201 @@ describe('Sudoku Validation', () => {
     isSolved(board);
 
     expect(board).toEqual(originalBoard);
+  });
+});
+
+describe('Sudoku Conflict Detection', () => {
+  test('empty board returns empty array', () => {
+    const board = createEmptyBoard();
+
+    expect(getConflictingCells(board)).toEqual([]);
+  });
+
+  test('valid incomplete board returns empty array', () => {
+    const board = createEmptyBoard();
+    board[0] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+    expect(getConflictingCells(board)).toEqual([]);
+  });
+
+  test('row duplicate returns both coordinates', () => {
+    const board = createEmptyBoard();
+    board[0][0] = 5;
+    board[0][3] = 5;
+
+    expect(getConflictingCells(board)).toEqual([
+      { row: 0, col: 0 },
+      { row: 0, col: 3 }
+    ]);
+  });
+
+  test('column duplicate returns both coordinates', () => {
+    const board = createEmptyBoard();
+    board[0][0] = 5;
+    board[3][0] = 5;
+
+    expect(getConflictingCells(board)).toEqual([
+      { row: 0, col: 0 },
+      { row: 3, col: 0 }
+    ]);
+  });
+
+  test('3x3 box duplicate returns both coordinates', () => {
+    const board = createEmptyBoard();
+    board[0][0] = 5;
+    board[1][1] = 5;
+
+    expect(getConflictingCells(board)).toEqual([
+      { row: 0, col: 0 },
+      { row: 1, col: 1 }
+    ]);
+  });
+
+  test('multiple simultaneous conflicts return all coordinates', () => {
+    const board = createEmptyBoard();
+    board[0][0] = 5;
+    board[0][3] = 5; // Row conflict
+    board[1][0] = 5; // Column conflict
+    board[2][2] = 5;
+    board[2][3] = 5; // Box conflict
+
+    expect(getConflictingCells(board)).toEqual([
+      { row: 0, col: 0 },
+      { row: 0, col: 3 },
+      { row: 1, col: 0 },
+      { row: 2, col: 2 },
+      { row: 2, col: 3 }
+    ]);
+  });
+
+  test('cell involved in multiple conflicts appears only once', () => {
+    const board = createEmptyBoard();
+    board[0][0] = 5;
+    board[0][1] = 5; // Row conflict with 0,0
+    board[1][0] = 5; // Column conflict with 0,0
+
+    expect(getConflictingCells(board)).toEqual([
+      { row: 0, col: 0 },
+      { row: 0, col: 1 },
+      { row: 1, col: 0 }
+    ]);
+  });
+
+  test('empty cells are ignored', () => {
+    const board = createEmptyBoard();
+    board[0][0] = 0;
+    board[0][1] = 0;
+    board[0][2] = 5;
+    board[0][3] = 0;
+    board[0][4] = 5;
+
+    expect(getConflictingCells(board)).toEqual([
+      { row: 0, col: 2 },
+      { row: 0, col: 4 }
+    ]);
+  });
+
+  test('input board remains unchanged', () => {
+    const board = createEmptyBoard();
+    board[0][0] = 5;
+    board[0][1] = 5;
+    const originalBoard = board.map(row => [...row]);
+
+    getConflictingCells(board);
+
+    expect(board).toEqual(originalBoard);
+  });
+
+  test('invalid board dimensions return empty array', () => {
+    const board: SudokuBoard = Array.from(
+      { length: 8 },
+      () => Array(9).fill(0)
+    );
+
+    expect(getConflictingCells(board)).toEqual([]);
+  });
+
+  test('invalid cell values return empty array', () => {
+    const board = createEmptyBoard();
+    board[0][0] = 10;
+
+    expect(getConflictingCells(board)).toEqual([]);
+  });
+
+  test('NaN and Infinity return empty array', () => {
+    const board = createEmptyBoard();
+    board[0][0] = NaN;
+    board[0][1] = Infinity;
+    board[0][2] = -Infinity;
+
+    expect(getConflictingCells(board)).toEqual([]);
+  });
+
+  test('results are sorted by row then column', () => {
+    const board = createEmptyBoard();
+    board[8][8] = 5;
+    board[0][0] = 5;
+    board[5][5] = 5;
+    board[5][6] = 5; // Add duplicate at (5,6)
+    board[0][8] = 5;
+    board[8][0] = 5;
+
+    const result = getConflictingCells(board);
+
+    expect(result).toEqual([
+      { row: 0, col: 0 },
+      { row: 0, col: 8 },
+      { row: 5, col: 5 },
+      { row: 5, col: 6 },
+      { row: 8, col: 0 },
+      { row: 8, col: 8 }
+    ]);
+  });
+
+  test('null board returns empty array', () => {
+    const board = null as unknown as SudokuBoard;
+
+    expect(getConflictingCells(board)).toEqual([]);
+  });
+
+  test('undefined board returns empty array', () => {
+    const board = undefined as unknown as SudokuBoard;
+
+    expect(getConflictingCells(board)).toEqual([]);
+  });
+
+  test('non-array board returns empty array', () => {
+    const board = { length: 9 } as unknown as SudokuBoard;
+
+    expect(getConflictingCells(board)).toEqual([]);
+  });
+
+  test('board with null row returns empty array', () => {
+    const board = createEmptyBoard();
+    board[0] = null as unknown as number[];
+
+
+    expect(getConflictingCells(board)).toEqual([]);
+  });
+
+  test('board with undefined row returns empty array', () => {
+    const board = createEmptyBoard();
+    board[0] = undefined as unknown as number[];
+
+    expect(getConflictingCells(board)).toEqual([]);
+  });
+
+  test('board with non-array row returns empty array', () => {
+    const board = createEmptyBoard();
+    board[0] = { length: 9 } as unknown as number[];
+
+    expect(getConflictingCells(board)).toEqual([]);
+  });
+
+  test('board with row of incorrect length returns empty array', () => {
+    const board = createEmptyBoard() as unknown as SudokuBoard;
+    board[0] = Array(8).fill(0);
+
+    expect(getConflictingCells(board)).toEqual([]);
   });
 });

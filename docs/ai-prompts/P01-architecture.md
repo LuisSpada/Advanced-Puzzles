@@ -106,4 +106,4 @@ A small AI model can suggest a reasonable starting architecture, but its output 
 
 ---
 
-**[← Prompt index](../ai-prompts.md) | [Back to top ↑](#p01---initial-architecture-analysis) | [Next: P02 →](P02-sudoku-logic.md)**
+**[← Prompt index](../ai-prompts.md) | [Back to top ↑](#p01---initial-architecture-analysis) | [Prompt index](../ai-prompts.md) | [Next: P02 →](P02-sudoku-logic.md)**
