@@ -273,4 +273,4 @@ Preserve P07/P08 documentation, inspect the final Git diff, add UI-interaction t
 
 ---
 
-**[← Previous: P07](P07-model-transition.md) | [Back to top ↑](#p08---interactive-sudoku-implementation-and-corrections) | [Prompt index](../ai-prompts.md)**
+**[← Previous: P07](P07-model-transition.md) | [Back to top ↑](#p08---interactive-sudoku-implementation-and-corrections) | [Prompt index](../ai-prompts.md) | [Next: P09 →](P09-sudoku-conflict-detection.md)**
