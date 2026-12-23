@@ -208,4 +208,4 @@ Preserve this documentation, inspect the final Git diff, commit the verified cor
 
 ---
 
-**[â† Previous: P02](P02-sudoku-logic.md) | [Back to top â†‘](#p03---sudoku-logic-corrections) | [Next: P04 â†’](P04-foundation-review.md)**
+**[â† Previous: P02](P02-sudoku-logic.md) | [Back to top ↑](#p03---sudoku-logic-corrections) | [Next: P04 →](P04-foundation-review.md)**
