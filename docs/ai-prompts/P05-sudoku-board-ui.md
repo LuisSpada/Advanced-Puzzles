@@ -285,4 +285,4 @@ Proceed to **P06: Improve Sudoku UI Design**, then visually inspect the page and
 
 ---
 
-**[← Previous: P04](P04-foundation-review.md) | [Back to top ↑](#p05---initial-sudoku-board-ui-and-corrections) | [Next: P06 →](P06-sudoku-ui-styling.md)**
+**[← Previous: P04](P04-foundation-review.md) | [Back to top ↑](#p05---initial-sudoku-board-ui-and-corrections) | [Prompt index](../ai-prompts.md) | [Next: P06 →](P06-sudoku-ui-styling.md)**

@@ -1,5 +1,6 @@
 import SudokuBoard from './components/SudokuBoard';
 import './App.css';
+import { useState } from 'react';
 
 const exampleBoard = [
   [1, 2, 3, 4, 5, 6, 7, 8, 9],
@@ -13,14 +14,28 @@ const exampleBoard = [
   [0, 0, 0, 0, 0, 0, 0, 0, 0],
 ];
 
+const originalPuzzle = [...exampleBoard]; // Track pre-filled cells
+
 function App() {
+  const [board, setBoard] = useState<number[][]>(exampleBoard);
+  
+  const handleCellChange = (row: number, col: number, value: number) => {
+    // Protect pre-filled cells
+    if (originalPuzzle[row][col] !== 0) return;
+    
+    // Create immutable update
+    const newBoard = board.map(r => [...r]);
+    newBoard[row][col] = value;
+    setBoard(newBoard);
+  };
+
   return (
     <main className="app-container">
       <h1>Advanced Puzzles</h1>
-
+      
       <section className="sudoku-section">
         <h2>Sudoku</h2>
-        <SudokuBoard board={exampleBoard} />
+        <SudokuBoard board={board} onCellChange={handleCellChange} />
       </section>
     </main>
   );

@@ -201,4 +201,4 @@ Prepare P03 to correct the implementation and tests. Verify with Vitest, TypeScr
 
 ---
 
-**[← Previous: P01](P01-architecture.md) | [Back to top ↑](#p02---initial-sudoku-core-logic-implementation) | [Next: P03 →](P03-logic-corrections.md)**
+**[← Previous: P01](P01-architecture.md) | [Back to top ↑](#p02---initial-sudoku-core-logic-implementation) | [Prompt index](../ai-prompts.md) | [Next: P03 →](P03-logic-corrections.md)**
