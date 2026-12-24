@@ -53,6 +53,17 @@
   border-right: none;
 }
 
-.sudoku-cell:nth-child(n + 73) {
-  border-bottom: none;
+.conflict {
+  background-color: #c84040 !important;
+  color: white;
+}
+
+/* Selected cell styling */
+.selected {
+  background-color: #4a90e2;
+}
+
+/* Selected and conflicting cell - both states visible */
+.conflict.selected {
+  background-color: #a03030;
 }
