@@ -22,6 +22,7 @@
    - P08: Interactive Sudoku Implementation and Corrections
    - P09: Sudoku Conflict Detection, Model Comparison and Corrections
    - P09b: Visual Sudoku Contradiction Highlighting
+   - P10: Fixed Sudoku Puzzles, Selection and Reset
 4. [Verification Summary](#verification-summary)
 5. [Documentation Conventions](#documentation-conventions)
 
@@ -33,9 +34,10 @@
 | Course | Advanced Programming, University of Pisa |
 | Academic year | 2026/2027 |
 | Track | B09 - A Puzzle That Notices Contradictions |
-| AI models used | Qwen3 4B (P01–P06); Qwen3 8B (P07–P09a.3); Devstral Small 2 24B (P09a.4–P09b) |
-| AI runtime | Ollama (0.40.24 previously reported; exact later version not recorded) |
-| Coding agent | OpenCode 1.19.6 initially; OpenCode 2.x in later P09 work (exact version not recorded) |
+| AI models used | Qwen3 4B (P01–P06); Qwen3 8B (P07–P09a.3); Devstral Small 2 24B (P09a.4–P10) |
+| AI runtime | Ollama (0.40.25 confirmed during P10) |
+| Coding agent | OpenCode 1.19.6 initially; OpenCode 2.6.7 confirmed during P10 |
+| P10 local model | `devstral-small-2-16k:latest`, 16,384-token context |
 | Stack | React, TypeScript, Vite, Vitest, ESLint |
 
 ## Development Methodology
@@ -62,8 +64,9 @@ The project uses local AI models through Ollama and OpenCode. The student remain
 | P06 | 2026-12-23 | UI styling and visual verification | Static UI accepted after manual corrections | [Read P06](ai-prompts/P06-sudoku-ui-styling.md) |
 | P07 | 2026-12-23 | Qwen3 8B evaluation and interaction plan | Read-only review accepted; architecture revised | [Read P07](ai-prompts/P07-model-transition.md) |
 | P08 | 2026-12-23 | Interactive Sudoku and corrections | Basic interaction accepted after manual fix | [Read P08](ai-prompts/P08-interactive-sudoku.md) |
-| P09 | 2026-12-23 | Conflict-detection logic and local-model comparison | Logic accepted after tests and manual corrections; later merged per student report | [Read P09](ai-prompts/P09-sudoku-conflict-detection.md) |
-| P09b | 2026-12-24 | Visual contradiction highlighting | Functionally accepted after build, tests, lint and student-reported browser check; not yet committed | [Read P09b](ai-prompts/P09b-visual-conflict-highlighting.md) |
+| P09 | 2026-12-23 | Conflict-detection logic and local-model comparison | Logic accepted after tests and manual corrections; merged per student report | [Read P09](ai-prompts/P09-sudoku-conflict-detection.md) |
+| P09b | 2026-12-24 | Visual contradiction highlighting | Functionally accepted; merged per student report | [Read P09b](ai-prompts/P09b-visual-conflict-highlighting.md) |
+| P10 | Late December 2026 | Three fixed puzzles, puzzle selector and reset | Functionally accepted after deterministic correction, 44 tests and manual browser checks; commit/PR pending | [Read P10](ai-prompts/P10-fixed-sudoku-puzzles.md) |
 
 ## Verification Summary
 
@@ -75,14 +78,15 @@ The project uses local AI models through Ollama and OpenCode. The student remain
 - **P06:** CSS initially regressed 3×3 boundaries; manual Copilot-assisted corrections. Build and lint passed; mobile unverified.
 - **P07:** Qwen3 8B reported at 100% GPU and 40,960 context; read four files, no visible edits; plan required correction.
 - **P08:** Qwen3 8B edits left hook-import TypeScript errors despite success claims. Manual fix restored build/lint; browser checks confirmed selection, digit input, Backspace and clue protection. Automated UI tests absent.
-- **P09:** Qwen3 8B repeatedly failed to complete edits, including an approximately 32-minute attempt. Devstral Small 2 24B implemented the pure conflict helper and tests. After manual correction of three TypeScript assertions, student-run **41/41 Vitest**, build, lint and `git diff --check` passed. The student subsequently reported that the branch was merged through a PR; no PR URL or merge hash was supplied.
-- **P09b:** Devstral first partially edited `App.tsx` before a timeout. `ollama ps` showed **20 GB**, **25% CPU / 75% GPU**, **65,536 context**. Work continued with a locally created 16K-context variant, then `App.tsx`, `SudokuBoard.tsx` and `SudokuBoard.css` were modified. Student-run **41/41 tests**, build, lint and `git diff --check` passed; Vite started at `http://localhost:5173/`. Student reported that the browser behavior worked. No automated UI tests or P09b commit/merge have been verified.
+- **P09:** Qwen3 8B repeatedly failed to complete edits, including an approximately 32-minute attempt. Devstral Small 2 24B implemented the pure conflict helper and tests. After manual correction of three TypeScript assertions, student-run **41/41 Vitest**, build, lint and `git diff --check` passed. The student reported the branch merged through a PR.
+- **P09b:** Devstral partially edited `App.tsx` before a timeout. Ollama showed **20 GB**, **25% CPU / 75% GPU**, **65,536 context**. Work continued with a 16K-context variant. Student-run **41/41 tests**, build, lint and `git diff --check` passed; browser behavior was reported working. The student later confirmed merge to `main`.
+- **P10:** Devstral generated three puzzle definitions but initially supplied invalid Medium/Hard data. **3/3 new validation tests failed** while 41 existing tests passed. A deterministic backtracking solver was used for correction, checking validity, clue consistency and one solution per puzzle (search capped at two). The corrected data passed **44/44 Vitest tests**; build, lint and whitespace checks passed. Devstral then implemented puzzle selection and reset in `App.tsx`. The student manually confirmed all seven puzzle-selection checks and that Reset worked; after reset implementation, **44/44 tests**, build, lint and `git diff --check` passed. Automated React UI tests remain absent. P10 files are not yet confirmed committed or merged.
 
 ## Documentation Conventions
 
-The assignment asks for **relevant AI prompts**, evidence of checking output, and what was accepted, corrected or rejected. P09 and P09b present **condensed prompts of approximately 20 lines each** for readability. These are faithful reconstructions of the technical tasks, requirements and constraints, **not verbatim original prompts**. Original OpenCode transcripts should be preserved or exported when available for academic inspection. Do not label reconstructed wording as exact historical text. Each record separately documents actual edits, errors, verification and acceptance decisions.
+The assignment asks for relevant AI prompts, evidence of checking output, and what was accepted, corrected or rejected. P09, P09b and P10 use **condensed reconstructions (about 20 lines)** to preserve key technical requirements and constraints for readability; these are **not verbatim original prompts**. Preserve or export original OpenCode transcripts when available. Do not label reconstructed wording as exact historical text.
 
-AI claims are distinguished from Git diffs, tests, build output, lint and manual browser checks. Passing logic tests does not establish UI behavior. Commit/merge claims are only as strong as the evidence recorded.
+AI claims are distinguished from Git diffs, tests, build output, lint and manual browser checks. Passing logic tests does not establish UI behavior. Claims about commit and merge are recorded only when reported or verified.
 
 ---
 
