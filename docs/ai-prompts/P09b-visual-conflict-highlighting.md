@@ -228,4 +228,4 @@ Update the prompt index, inspect the final Git diff, document any browser checks
 
 ---
 
-**[← Previous: P09](P09-sudoku-conflict-detection.md) | [Back to top ↑](#p09b---visual-sudoku-contradiction-highlighting) | [Prompt index](../ai-prompts.md)**
+**[← Previous: P09](P09-sudoku-conflict-detection.md) | [Next: P10 →](P10-fixed-sudoku-puzzles.md) | [Back to top ↑](#p09b---visual-sudoku-contradiction-highlighting) | [Prompt index](../ai-prompts.md)**
