@@ -1,7 +1,7 @@
 import SudokuBoard from './components/SudokuBoard';
 import './App.css';
 import { useState, useMemo } from 'react';
-import { getConflictingCells } from './games/sudoku/sudokuLogic';
+import { getConflictingCells, getBoardStatus } from './games/sudoku/sudokuLogic';
 import { sudokuPuzzles } from './games/sudoku/sudokuPuzzles';
 
 function App() {
@@ -19,6 +19,23 @@ function App() {
 
   // Compute conflicts using useMemo to avoid recomputing on every render
   const conflicts = useMemo(() => getConflictingCells(board), [board]);
+
+  // Compute board status using useMemo to avoid recomputing on every render
+  const status = useMemo(() => getBoardStatus(board), [board]);
+
+  // Determine the status message to display
+  const statusMessage = useMemo(() => {
+    switch (status) {
+      case 'incomplete':
+        return 'Incomplete - No contradictions detected';
+      case 'contradiction':
+        return 'Contradiction detected';
+      case 'solved':
+        return 'Puzzle solved!';
+      default:
+        return '';
+    }
+  }, [status]);
 
   const handleCellChange = (row: number, col: number, value: number) => {
     // Protect pre-filled cells
@@ -61,6 +78,7 @@ function App() {
           </select>
         </div>
         <button onClick={handleReset} className="reset-button">Reset Puzzle</button>
+        <div className="status-message">{statusMessage}</div>
         <SudokuBoard board={board} onCellChange={handleCellChange} conflicts={conflicts} />
       </section>
     </main>

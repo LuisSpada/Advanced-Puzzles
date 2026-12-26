@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { validateBoard, isSolved, getConflictingCells } from './sudokuLogic';
+import { validateBoard, isSolved, getConflictingCells, getBoardStatus } from './sudokuLogic';
 import type { SudokuBoard } from './sudokuTypes';
 
 const createEmptyBoard = (): SudokuBoard =>
@@ -156,6 +156,27 @@ describe('Sudoku Validation', () => {
 
     expect(validateBoard(board)).toBe(true);
     expect(isSolved(board)).toBe(false);
+  });
+
+  test('valid incomplete board returns incomplete', () => {
+    const board = createSolvedBoard();
+    board[0][0] = 0;
+
+    expect(getBoardStatus(board)).toBe('incomplete');
+  });
+
+  test('board with duplicate digits returns contradiction', () => {
+    const board = createEmptyBoard();
+    board[0][0] = 5;
+    board[0][1] = 5;
+
+    expect(getBoardStatus(board)).toBe('contradiction');
+  });
+
+  test('valid completed board returns solved', () => {
+    const board = createSolvedBoard();
+
+    expect(getBoardStatus(board)).toBe('solved');
   });
 
   test('validateBoard does not mutate its input', () => {

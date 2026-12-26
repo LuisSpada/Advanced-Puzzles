@@ -23,6 +23,7 @@
    - P09: Sudoku Conflict Detection, Model Comparison and Corrections
    - P09b: Visual Sudoku Contradiction Highlighting
    - P10: Fixed Sudoku Puzzles, Selection and Reset
+   - P11: Board Status Detection and React Verification
 4. [Verification Summary](#verification-summary)
 5. [Documentation Conventions](#documentation-conventions)
 
@@ -34,11 +35,12 @@
 | Course | Advanced Programming, University of Pisa |
 | Academic year | 2026/2027 |
 | Track | B09 - A Puzzle That Notices Contradictions |
-| AI models used | Qwen3 4B (P01–P06); Qwen3 8B (P07–P09a.3); Devstral Small 2 24B (P09a.4–P10) |
-| AI runtime | Ollama (0.40.25 confirmed during P10) |
-| Coding agent | OpenCode 1.19.6 initially; OpenCode 2.6.7 confirmed during P10 |
+| AI models used | Qwen3 4B (P01–P06); Qwen3 8B (P07–P09a.3); Devstral Small 2 24B (P09a.4–P11) |
+| AI runtime | Ollama 0.40.25 confirmed during P10–P11 |
+| Coding agent | OpenCode 1.19.6 initially; OpenCode 2.6.7 confirmed during P10–P11 |
 | P10 local model | `devstral-small-2-16k:latest`, 16,384-token context |
-| Stack | React, TypeScript, Vite, Vitest, ESLint |
+| P11 local model | `devstral-small-2-32k:latest`, 32,768-token context |
+| Stack | React, TypeScript, Vite, Vitest, ESLint, React Testing Library, jsdom |
 
 ## Development Methodology
 
@@ -66,7 +68,8 @@ The project uses local AI models through Ollama and OpenCode. The student remain
 | P08 | 2026-12-23 | Interactive Sudoku and corrections | Basic interaction accepted after manual fix | [Read P08](ai-prompts/P08-interactive-sudoku.md) |
 | P09 | 2026-12-23 | Conflict-detection logic and local-model comparison | Logic accepted after tests and manual corrections; merged per student report | [Read P09](ai-prompts/P09-sudoku-conflict-detection.md) |
 | P09b | 2026-12-24 | Visual contradiction highlighting | Functionally accepted; merged per student report | [Read P09b](ai-prompts/P09b-visual-conflict-highlighting.md) |
-| P10 | Late December 2026 | Three fixed puzzles, puzzle selector and reset | Functionally accepted after deterministic correction, 44 tests and manual browser checks; commit/PR pending | [Read P10](ai-prompts/P10-fixed-sudoku-puzzles.md) |
+| P10 | Late December 2026 | Three fixed puzzles, puzzle selector and reset | Accepted after deterministic correction, 44 tests and manual browser checks; PR status not independently verified | [Read P10](ai-prompts/P10-fixed-sudoku-puzzles.md) |
+| P11 | Late December 2026 | Incomplete, contradiction and solved status; React test | Accepted after 48 tests, build/lint checks and a manual test correction; commit/PR pending | [Read P11](ai-prompts/P11-board-status.md) |
 
 ## Verification Summary
 
@@ -78,13 +81,14 @@ The project uses local AI models through Ollama and OpenCode. The student remain
 - **P06:** CSS initially regressed 3×3 boundaries; manual Copilot-assisted corrections. Build and lint passed; mobile unverified.
 - **P07:** Qwen3 8B reported at 100% GPU and 40,960 context; read four files, no visible edits; plan required correction.
 - **P08:** Qwen3 8B edits left hook-import TypeScript errors despite success claims. Manual fix restored build/lint; browser checks confirmed selection, digit input, Backspace and clue protection. Automated UI tests absent.
-- **P09:** Qwen3 8B repeatedly failed to complete edits, including an approximately 32-minute attempt. Devstral Small 2 24B implemented the pure conflict helper and tests. After manual correction of three TypeScript assertions, student-run **41/41 Vitest**, build, lint and `git diff --check` passed. The student reported the branch merged through a PR.
-- **P09b:** Devstral partially edited `App.tsx` before a timeout. Ollama showed **20 GB**, **25% CPU / 75% GPU**, **65,536 context**. Work continued with a 16K-context variant. Student-run **41/41 tests**, build, lint and `git diff --check` passed; browser behavior was reported working. The student later confirmed merge to `main`.
-- **P10:** Devstral generated three puzzle definitions but initially supplied invalid Medium/Hard data. **3/3 new validation tests failed** while 41 existing tests passed. A deterministic backtracking solver was used for correction, checking validity, clue consistency and one solution per puzzle (search capped at two). The corrected data passed **44/44 Vitest tests**; build, lint and whitespace checks passed. Devstral then implemented puzzle selection and reset in `App.tsx`. The student manually confirmed all seven puzzle-selection checks and that Reset worked; after reset implementation, **44/44 tests**, build, lint and `git diff --check` passed. Automated React UI tests remain absent. P10 files are not yet confirmed committed or merged.
+- **P09:** Qwen3 8B repeatedly failed to complete edits, including an approximately 32-minute attempt. Devstral implemented the pure conflict helper and tests. After manual correction of three TypeScript assertions, **41/41 Vitest**, build, lint and `git diff --check` passed. Student reported the branch merged.
+- **P09b:** Devstral partially edited `App.tsx` before a timeout. Ollama showed **20 GB**, **25% CPU / 75% GPU**, **65,536 context**. Work continued with a 16K-context variant. **41/41 tests**, build, lint and `git diff --check` passed; browser behavior was reported working. Student confirmed merge to `main`.
+- **P10:** Devstral initially generated invalid Medium/Hard data. **3/3 new validation tests failed** while 41 existing tests passed. Deterministic backtracking correction yielded three puzzles with unique solutions. **44/44 tests**, build, lint and whitespace checks passed. Puzzle selection and reset worked in student-reported browser checks. Automated UI tests were not yet present. P10 merge status was not independently supplied.
+- **P11:** Devstral implemented `getBoardStatus()` and three logic tests, plus a React status display. The initial long agent turn created an unintended `test_getBoardStatus.js` and ended in a truncation error; that file was subsequently removed. A 32K Devstral variant completed the focused tests. `Incomplete` and `Contradiction` were manually confirmed in the browser; `Solved` was verified by a new React test using mocked solved puzzle data. Testing Library/jsdom dependencies were installed. The first React test passed Vitest but failed TypeScript due to `toBeInTheDocument` matcher typing. After a manual assertion change, student-run **48/48 Vitest tests**, TypeScript/Vite build, ESLint and `git diff --check` all passed. No P11 commit, push or merge has been verified.
 
 ## Documentation Conventions
 
-The assignment asks for relevant AI prompts, evidence of checking output, and what was accepted, corrected or rejected. P09, P09b and P10 use **condensed reconstructions (about 20 lines)** to preserve key technical requirements and constraints for readability; these are **not verbatim original prompts**. Preserve or export original OpenCode transcripts when available. Do not label reconstructed wording as exact historical text.
+The assignment asks for relevant AI prompts, evidence of checking output, and what was accepted, corrected or rejected. P09–P11 present **condensed reconstructions (about 20 lines)** preserving key technical requirements and constraints for readability; they are **not verbatim original prompts**. Preserve or export original OpenCode transcripts when available. Do not label reconstructed wording as exact historical text.
 
 AI claims are distinguished from Git diffs, tests, build output, lint and manual browser checks. Passing logic tests does not establish UI behavior. Claims about commit and merge are recorded only when reported or verified.
 
