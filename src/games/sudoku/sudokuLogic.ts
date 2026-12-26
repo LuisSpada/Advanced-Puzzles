@@ -74,6 +74,23 @@ export function isSolved(board: SudokuBoard): boolean {
   return validateBoard(board) && board.every(row => row.every(cell => cell !== 0));
 }
 
+export function getBoardStatus(board: SudokuBoard): 'incomplete' | 'contradiction' | 'solved' {
+  // Check if board is malformed or has validation errors
+  if (!validateBoard(board)) {
+    return 'contradiction';
+  }
+
+  // Check if board has any empty cells
+  const hasEmptyCells = board.some(row => row.some(cell => cell === 0));
+
+  if (hasEmptyCells) {
+    return 'incomplete';
+  }
+
+  // Board is valid and has no empty cells - it's solved
+  return 'solved';
+}
+
 export function getConflictingCells(board: SudokuBoard): { row: number; col: number }[] {
   // Validate board structure and values
   if (!board || typeof board !== 'object' || !Array.isArray(board)) {

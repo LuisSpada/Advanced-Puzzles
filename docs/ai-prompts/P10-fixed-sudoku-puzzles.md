@@ -230,4 +230,4 @@ Review the final Git status and staged diff, add this document to the prompt ind
 
 ---
 
-**[← Previous: P09b](P09b-visual-conflict-highlighting.md) | [Back to top ↑](#p10---fixed-sudoku-puzzles-selection-and-reset) | [Prompt index](../ai-prompts.md)**
+**[← Previous: P09b](P09b-visual-conflict-highlighting.md) | [Next: P11 →](P11-board-status.md) | [Back to top ↑](#p10---fixed-sudoku-puzzles-selection-and-reset) | [Prompt index](../ai-prompts.md)**
