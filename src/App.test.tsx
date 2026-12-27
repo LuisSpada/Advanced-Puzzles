@@ -1,5 +1,5 @@
 import { describe, test, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import App from './App';
 
 // Mock the sudoku puzzles with a single solved board
@@ -31,6 +31,32 @@ vi.mock('./games/sudoku/sudokuPuzzles', () => ({
         [9, 1, 2, 3, 4, 5, 6, 7, 8],
       ],
     },
+    {
+      name: 'Incomplete Test Puzzle',
+      difficulty: 'easy' as const,
+      startingBoard: [
+        [0, 2, 3, 4, 5, 6, 7, 8, 9],
+        [4, 5, 6, 7, 8, 9, 1, 2, 3],
+        [7, 8, 9, 1, 2, 3, 4, 5, 6],
+        [2, 3, 4, 5, 6, 7, 8, 9, 1],
+        [5, 6, 7, 8, 9, 1, 2, 3, 4],
+        [8, 9, 1, 2, 3, 4, 5, 6, 7],
+        [3, 4, 5, 6, 7, 8, 9, 1, 2],
+        [6, 7, 8, 9, 1, 2, 3, 4, 5],
+        [9, 1, 2, 3, 4, 5, 6, 7, 8],
+      ],
+      solution: [
+        [1, 2, 3, 4, 5, 6, 7, 8, 9],
+        [4, 5, 6, 7, 8, 9, 1, 2, 3],
+        [7, 8, 9, 1, 2, 3, 4, 5, 6],
+        [2, 3, 4, 5, 6, 7, 8, 9, 1],
+        [5, 6, 7, 8, 9, 1, 2, 3, 4],
+        [8, 9, 1, 2, 3, 4, 5, 6, 7],
+        [3, 4, 5, 6, 7, 8, 9, 1, 2],
+        [6, 7, 8, 9, 1, 2, 3, 4, 5],
+        [9, 1, 2, 3, 4, 5, 6, 7, 8],
+      ],
+    },
   ],
 }));
 
@@ -40,6 +66,35 @@ describe('App Component', () => {
 
     // Wait for the component to render
     const statusMessage = screen.getByText('Puzzle solved!');
-    expect(statusMessage.textContent).toBe('Puzzle solved!');
+    expect(statusMessage).not.toBeNull();
+  });
+  test('Hint button is visible', () => {
+    render(<App />);
+    const hintButton = screen.getByText('Hint');
+    expect(hintButton).not.toBeNull();
+  });
+
+  test('Clicking Hint displays the correct hint', async () => {
+    render(<App />);
+    const puzzleSelect = screen.getByRole('combobox');
+    fireEvent.change(puzzleSelect, { target: { value: '1' } });
+    const hintButton = screen.getByText('Hint');
+    fireEvent.click(hintButton);
+    const hintMessage = screen.getByText('Hint: Row 1, Column 1 = 1');
+    expect(hintMessage).not.toBeNull();
+  });
+
+  test('Clicking Hint does not modify the board', () => {
+    render(<App />);
+    const puzzleSelect = screen.getByRole('combobox');
+    fireEvent.change(puzzleSelect, { target: { value: '1' } });
+    const hintButton = screen.getByText('Hint');
+    const cellBefore = screen.getAllByRole('gridcell')[0];
+    const beforeText = cellBefore.textContent;
+    expect(beforeText).toBe('');
+    fireEvent.click(hintButton);
+    const cellAfter = screen.getAllByRole('gridcell')[0];
+    const afterText = cellAfter.textContent;
+    expect(afterText).toBe('');
   });
 });

@@ -1,48 +1,417 @@
-body {
-  margin: 0;
-  padding: 0;
+/* Sudoku number readability */
 
-  min-width: 320px;
-  min-height: 100vh;
-
-  background-color: #121212;
-  color: #f5f5f5;
-
-  font-family:
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
+.sudoku-board .sudoku-cell:not(.selected):not(.conflict) {
+  color: var(--cell-text);
+  font-weight: 600;
 }
+
+.sudoku-board .sudoku-cell.selected:not(.conflict) {
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.sudoku-board .sudoku-cell.conflict {
+  color: var(--conflict-text);
+  font-weight: 700;
+}
+
+/* Compact controls */
+
+.sudoku-section .reset-button,
+.sudoku-section .hint-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: auto;
+  min-width: 110px;
+  min-height: 44px;
+
+  margin: 8px 6px;
+  padding: 10px 20px;
+
+  border: none;
+  border-radius: 12px;
+
+  background: var(--accent-gradient);
+  color: #FFFFFF;
+
+  font-size: 0.95rem;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.sudoku-section .reset-button:hover,
+.sudoku-section .hint-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.3);
+}
+
+.sudoku-section .reset-button:focus-visible,
+.sudoku-section .hint-button:focus-visible {
+  outline: 3px solid #67E8F9;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sudoku-section .reset-button,
+  .sudoku-section .hint-button {
+    transition: none;
+  }
+
+  .sudoku-section .reset-button:hover,
+  .sudoku-section .hint-button:hover {
+    transform: none;
+  }
+}
+
+/* ========================================
+   Modern Sudoku Layout
+   ======================================== */
 
 .app-container {
   width: 100%;
-  max-width: 600px;
+  min-height: 100vh;
 
-  margin: 0 auto;
-  padding: 40px 20px;
-
-  box-sizing: border-box;
-
-  text-align: center;
-}
-
-h1 {
-  font-size: clamp(28px, 5vw, 40px);
-  margin: 0 0 16px;
-}
-
-h2 {
-  font-size: 22px;
-  margin: 0 0 24px;
-}
-
-.sudoku-section {
   display: flex;
   flex-direction: column;
   align-items: center;
 
+  padding: 48px 20px 80px;
+  margin: 0 auto;
+
+  color: var(--text);
+}
+
+.app-container h1 {
+  margin: 0 0 32px;
+
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+
+  text-align: center;
+
+  background: linear-gradient(
+    135deg,
+    #FFFFFF,
+    #A5B4FC,
+    #C4B5FD
+  );
+
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.sudoku-section {
   width: 100%;
-  margin-top: 32px;
+  max-width: 680px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  padding: 32px 24px 40px;
+
+  background: rgba(21, 27, 48, 0.85);
+
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  border-radius: 24px;
+
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.3),
+    0 0 40px rgba(99, 102, 241, 0.08);
+
+  backdrop-filter: blur(16px);
+}
+
+.sudoku-section h2 {
+  margin: 0 0 28px;
+
+  font-size: 1.75rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Puzzle selector */
+
+.puzzle-selector {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.puzzle-selector label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.puzzle-selector select {
+  min-height: 44px;
+  padding: 10px 16px;
+
+  color: var(--text);
+  background: #1E293B;
+
+  border: 1px solid #475569;
+  border-radius: 12px;
+
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.puzzle-selector select:focus-visible {
+  outline: 2px solid #818CF8;
+  outline-offset: 3px;
+}
+
+/* Reset and Hint buttons */
+
+.sudoku-section .reset-button,
+.sudoku-section .hint-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 110px;
+  min-height: 44px;
+
+  margin: 0 6px 20px;
+  padding: 10px 20px;
+
+  color: #FFFFFF;
+  background: var(--accent-gradient);
+
+  border: none;
+  border-radius: 12px;
+
+  font-weight: 600;
+  font-size: 0.95rem;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.sudoku-section .reset-button:hover,
+.sudoku-section .hint-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.35);
+}
+
+/* Status and hint messages */
+
+.status-message {
+  margin: 0 0 12px;
+  padding: 10px 16px;
+
+  background: var(--status-bg);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+  border-radius: 12px;
+
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+.hint-message {
+  color: var(--hint-color);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+
+  margin-bottom: 16px;
+}
+
+.hint-message:empty {
+  display: none;
+}
+
+/* Sudoku board */
+
+.sudoku-board {
+  width: min(100%, 540px);
+  aspect-ratio: 1;
+
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-rows: repeat(9, minmax(0, 1fr));
+
+  margin: 0 auto;
+
+  overflow: hidden;
+  border-radius: 14px;
+
+  border: 3px solid #64748B;
+
+  box-shadow:
+    0 12px 35px rgba(0, 0, 0, 0.3);
+}
+
+.sudoku-board .sudoku-cell {
+  min-width: 0;
+  min-height: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: var(--cell-bg);
+  color: var(--cell-text);
+
+  font-size: clamp(1rem, 3vw, 1.6rem);
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: background-color 0.15s ease;
+}
+
+.sudoku-board .sudoku-cell:hover {
+  background: var(--cell-bg-hover);
+}
+
+.sudoku-board .sudoku-cell.selected {
+  background: var(--selected-bg);
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.sudoku-board .sudoku-cell.conflict {
+  background: var(--conflict-bg);
+  color: var(--conflict-text);
+}
+
+.sudoku-board .sudoku-cell:focus-visible {
+  outline: 2px solid #67E8F9;
+  outline-offset: -3px;
+  z-index: 1;
+}
+
+/* Responsive layout */
+
+@media (max-width: 600px) {
+  .app-container {
+    padding: 24px 12px 48px;
+  }
+
+  .sudoku-section {
+    padding: 24px 12px 28px;
+    border-radius: 18px;
+  }
+
+  .sudoku-section h2 {
+    margin-bottom: 20px;
+  }
+
+  .sudoku-board {
+    width: 100%;
+  }
+
+  .sudoku-board .sudoku-cell {
+    font-size: clamp(0.9rem, 4vw, 1.3rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sudoku-board .sudoku-cell,
+  .sudoku-section .reset-button,
+  .sudoku-section .hint-button {
+    transition: none;
+  }
+}
+
+/* Compact Sudoku layout */
+
+.app-container {
+  padding: 20px 16px 32px;
+}
+
+.app-container h1 {
+  margin-bottom: 12px;
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+}
+
+.sudoku-section {
+  max-width: 620px;
+  padding: 16px 20px 20px;
+}
+
+.sudoku-section h2 {
+  margin-bottom: 12px;
+  font-size: 1.4rem;
+}
+
+.puzzle-selector {
+  margin-bottom: 12px;
+}
+
+.sudoku-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.sudoku-controls .reset-button,
+.sudoku-controls .hint-button {
+  margin: 0;
+  min-height: 40px;
+  padding: 8px 18px;
+}
+
+.status-message {
+  margin-bottom: 8px;
+  padding: 6px 12px;
+}
+
+.hint-message {
+  margin-bottom: 8px;
+}
+
+.sudoku-board {
+  width: min(100%, 480px, 56vh);
+  aspect-ratio: 1;
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .app-container {
+    padding: 12px 8px 24px;
+  }
+
+  .sudoku-section {
+    padding: 12px 8px 16px;
+  }
+
+  .sudoku-controls {
+    gap: 8px;
+  }
+
+  .sudoku-controls .reset-button,
+  .sudoku-controls .hint-button {
+    min-width: 0;
+    padding: 8px 12px;
+    font-size: 0.85rem;
+  }
+
+  .sudoku-board {
+    width: min(100%, 55vh);
+  }
 }
