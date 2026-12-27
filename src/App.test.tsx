@@ -97,4 +97,13 @@ describe('App Component', () => {
     const afterText = cellAfter.textContent;
     expect(afterText).toBe('');
   });
+  test('Incomplete board shows "Incomplete" status and no contradiction', () => {
+    render(<App />);
+    const puzzleSelect = screen.getByRole('combobox');
+    fireEvent.change(puzzleSelect, { target: { value: '1' } });
+    const statusMessage = screen.getByText('Incomplete - No contradictions detected');
+    expect(statusMessage).not.toBeNull();
+    const contradiction = screen.queryByText('Contradiction detected');
+    expect(contradiction).toBeNull();
+  });
 });
