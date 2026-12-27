@@ -106,4 +106,18 @@ describe('App Component', () => {
     const contradiction = screen.queryByText('Contradiction detected');
     expect(contradiction).toBeNull();
   });
-});
+  });
+
+  test('Entering a digit that causes a contradiction shows "Contradiction detected" and can be cleared', () => {
+    render(<App />);
+    const puzzleSelect = screen.getByRole('combobox');
+    fireEvent.change(puzzleSelect, { target: { value: '1' } });
+    const cell = screen.getAllByRole('gridcell')[0];
+    fireEvent.focus(cell);
+    fireEvent.keyDown(cell, { key: '2', code: 'Digit2' });
+    const statusMessage = screen.getByText('Contradiction detected');
+    expect(statusMessage).not.toBeNull();
+    fireEvent.keyDown(cell, { key: 'Backspace', code: 'Backspace' });
+    const statusMessage2 = screen.getByText('Incomplete - No contradictions detected');
+    expect(statusMessage2).not.toBeNull();
+  });
