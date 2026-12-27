@@ -101,6 +101,7 @@ function App() {
         </div>
         <div className="status-message">{statusMessage}</div>
         <div className="hint-message">{hintMessage}</div>
+          <div className="hint-explanation">A Naked Single is a cell that can only contain one possible digit based on Sudoku rules. The hint uses only local constraints and does not guarantee the puzzle is solvable.</div>
         <SudokuBoard board={board} onCellChange={handleCellChange} conflicts={conflicts} />
       </section>
     </main>
