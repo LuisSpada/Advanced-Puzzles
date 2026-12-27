@@ -91,6 +91,79 @@ export function getBoardStatus(board: SudokuBoard): 'incomplete' | 'contradictio
   return 'solved';
 }
 
+export function getNakedSingleHint(board: SudokuBoard): { row: number; col: number; value: number } | null {
+  // First, validate the board structure and values
+  if (!board || typeof board !== 'object' || !Array.isArray(board)) {
+    return null;
+  }
+  if (board.length !== 9 || board.some(row => !row || typeof row !== 'object' || !Array.isArray(row) || row.length !== 9)) {
+    return null;
+  }
+  // Validate cell values
+  for (let row = 0; row < 9; row++) {
+    for (let col = 0; col < 9; col++) {
+      const cell = board[row][col];
+      if (typeof cell !== 'number' || !Number.isInteger(cell) || cell < 0 || cell > 9) {
+        return null;
+      }
+    }
+  }
+
+  // Reject contradictory boards
+  if (!validateBoard(board)) {
+    return null;
+  }
+  // Iterate through the board in row-major order
+  for (let row = 0; row < 9; row++) {
+    for (let col = 0; col < 9; col++) {
+      // Skip non-empty cells
+      if (board[row][col] !== 0) {
+        continue;
+      }
+
+      // Find all legal candidates for this cell
+      const candidates = new Set<number>();
+      for (let value = 1; value <= 9; value++) {
+        candidates.add(value);
+      }
+
+      // Remove candidates based on row
+      for (let c = 0; c < 9; c++) {
+        if (board[row][c] !== 0) {
+          candidates.delete(board[row][c]);
+        }
+      }
+
+      // Remove candidates based on column
+      for (let r = 0; r < 9; r++) {
+        if (board[r][col] !== 0) {
+          candidates.delete(board[r][col]);
+        }
+      }
+
+      // Remove candidates based on 3x3 box
+      const boxRow = Math.floor(row / 3) * 3;
+      const boxCol = Math.floor(col / 3) * 3;
+      for (let r = boxRow; r < boxRow + 3; r++) {
+        for (let c = boxCol; c < boxCol + 3; c++) {
+          if (board[r][c] !== 0) {
+            candidates.delete(board[r][c]);
+          }
+        }
+      }
+
+      // Check if exactly one candidate remains
+      if (candidates.size === 1) {
+        const value = Array.from(candidates)[0];
+        return { row, col, value };
+      }
+    }
+  }
+
+  // No naked single found
+  return null;
+}
+
 export function getConflictingCells(board: SudokuBoard): { row: number; col: number }[] {
   // Validate board structure and values
   if (!board || typeof board !== 'object' || !Array.isArray(board)) {

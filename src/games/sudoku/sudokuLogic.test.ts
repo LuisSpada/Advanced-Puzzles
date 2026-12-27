@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { validateBoard, isSolved, getConflictingCells, getBoardStatus } from './sudokuLogic';
+import { validateBoard, isSolved, getConflictingCells, getBoardStatus, getNakedSingleHint } from './sudokuLogic';
 import type { SudokuBoard } from './sudokuTypes';
 
 const createEmptyBoard = (): SudokuBoard =>
@@ -391,5 +391,57 @@ describe('Sudoku Conflict Detection', () => {
     board[0] = Array(8).fill(0);
 
     expect(getConflictingCells(board)).toEqual([]);
+  });
+});
+
+describe('Sudoku Naked Single Hint', () => {
+  test('valid naked single returns correct row, col, value', () => {
+    const board = createSolvedBoard();
+    board[0][0] = 0;
+    const hint = getNakedSingleHint(board);
+    expect(hint).toEqual({ row: 0, col: 0, value: 1 });
+  });
+
+  test('empty board returns null', () => {
+    const board = createEmptyBoard();
+    expect(getNakedSingleHint(board)).toBeNull();
+  });
+
+  test('solved board returns null', () => {
+    const board = createSolvedBoard();
+    expect(getNakedSingleHint(board)).toBeNull();
+  });
+
+  test('contradictory board returns null', () => {
+    const board = createEmptyBoard();
+    board[0][0] = 5;
+    board[0][1] = 5;
+    expect(getNakedSingleHint(board)).toBeNull();
+  });
+
+  test('malformed board dimensions return null', () => {
+    const board: SudokuBoard = Array.from({ length: 8 }, () => Array(9).fill(0));
+    expect(getNakedSingleHint(board)).toBeNull();
+  });
+
+  test('invalid cell values return null', () => {
+    const board = createEmptyBoard();
+    board[0][0] = 10;
+    expect(getNakedSingleHint(board)).toBeNull();
+  });
+
+  test('input board is not mutated', () => {
+    const board = createEmptyBoard();
+    const original = board.map(row => [...row]);
+    getNakedSingleHint(board);
+    expect(board).toEqual(original);
+  });
+
+  test('first naked single is returned in row-major order', () => {
+    const board = createSolvedBoard();
+    board[0][0] = 0;
+    board[1][1] = 0;
+    const hint = getNakedSingleHint(board);
+    expect(hint).toEqual({ row: 0, col: 0, value: 1 });
   });
 });
