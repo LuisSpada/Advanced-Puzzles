@@ -106,6 +106,33 @@ describe('App Component', () => {
     const contradiction = screen.queryByText('Contradiction detected');
     expect(contradiction).toBeNull();
   });
+  test('Pre-filled cell cannot be changed', () => {
+    render(<App />);
+    const puzzleSelect = screen.getByRole('combobox');
+    fireEvent.change(puzzleSelect, { target: { value: '1' } });
+    const cell = screen.getAllByRole('gridcell')[1];
+    const beforeText = cell.textContent;
+    expect(beforeText).toBe('2');
+    fireEvent.focus(cell);
+    fireEvent.keyDown(cell, { key: '5', code: 'Digit5' });
+    const afterText = cell.textContent;
+    expect(afterText).toBe('2');
+});
+
+  test('Reset Puzzle button resets edited cell', () => {
+    render(<App />);
+    const puzzleSelect = screen.getByRole('combobox');
+    fireEvent.change(puzzleSelect, { target: { value: '1' } });
+    const cell = screen.getAllByRole('gridcell')[0];
+    expect(cell.textContent).toBe('');
+    fireEvent.focus(cell);
+    fireEvent.keyDown(cell, { key: '5', code: 'Digit5' });
+    expect(cell.textContent).toBe('5');
+    const resetButton = screen.getByText('Reset Puzzle');
+    fireEvent.click(resetButton);
+    expect(cell.textContent).toBe('');
+
+
   });
 
   test('Entering a digit that causes a contradiction shows "Contradiction detected" and can be cleared', () => {
@@ -121,3 +148,22 @@ describe('App Component', () => {
     const statusMessage2 = screen.getByText('Incomplete - No contradictions detected');
     expect(statusMessage2).not.toBeNull();
   });
+
+
+    test('Naked Single explanation describes its limitations', () => {
+    render(<App />);
+
+    expect(
+      screen.getByText(/Naked Single/i)
+    ).not.toBeNull();
+
+    expect(
+      screen.getByText(/local/i)
+    ).not.toBeNull();
+
+    expect(
+      screen.getByText(/does not guarantee/i)
+    ).not.toBeNull();
+  });
+
+});
