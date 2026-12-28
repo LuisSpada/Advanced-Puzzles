@@ -1,4 +1,47 @@
 :root {
+  /* Background */
+  --bg: #0B1020;
+  --panel-bg: #151B30;
+
+  /* Text */
+  --text: #F1F5F9;
+  --text-muted: #94A3B8;
+
+  /* Accent colors */
+  --accent: #6366F1;
+  --accent-hover: #818CF8;
+  --accent-gradient: linear-gradient(
+    135deg,
+    #6366F1,
+    #8B5CF6
+  );
+
+  /* Sudoku board */
+  --border: #475569;
+  --cell-bg: #1E293B;
+  --cell-bg-hover: #334155;
+  --cell-text: #F8FAFC;
+  --empty-color: #94A3B8;
+
+  /* Selected cells */
+  --selected-bg: linear-gradient(
+    135deg,
+    #4F46E5,
+    #7C3AED
+  );
+
+  /* Conflicts */
+  --conflict-bg: #DC2626;
+  --conflict-text: #FFFFFF;
+  --conflict-selected-bg: #B91C1C;
+
+  /* Messages */
+  --status-bg: rgba(99, 102, 241, 0.12);
+  --hint-color: #67E8F9;
+
+  /* Buttons */
+  --disabled-bg: #475569;
+
   font-family:
     -apple-system,
     BlinkMacSystemFont,
@@ -23,6 +66,23 @@ html {
 body {
   margin: 0;
   min-width: 320px;
+  min-height: 100vh;
+
+  background:
+    radial-gradient(
+      ellipse at 20% 10%,
+      rgba(99, 102, 241, 0.18),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 80% 85%,
+      rgba(139, 92, 246, 0.14),
+      transparent 45%
+    ),
+    #0B1020;
+
+  color: var(--text);
+  overflow-x: hidden;
 }
 
 #root {

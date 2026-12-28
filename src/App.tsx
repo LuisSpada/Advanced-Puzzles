@@ -1,7 +1,7 @@
 import SudokuBoard from './components/SudokuBoard';
 import './App.css';
 import { useState, useMemo } from 'react';
-import { getConflictingCells, getBoardStatus } from './games/sudoku/sudokuLogic';
+import { getConflictingCells, getBoardStatus, getNakedSingleHint } from './games/sudoku/sudokuLogic';
 import { sudokuPuzzles } from './games/sudoku/sudokuPuzzles';
 
 function App() {
@@ -16,6 +16,7 @@ function App() {
     // Deep copy the original clue reference
     return currentPuzzle.startingBoard.map(row => [...row]);
   });
+  const [hintMessage, setHintMessage] = useState<string>('');
 
   // Compute conflicts using useMemo to avoid recomputing on every render
   const conflicts = useMemo(() => getConflictingCells(board), [board]);
@@ -45,6 +46,7 @@ function App() {
     const newBoard = board.map(r => [...r]);
     newBoard[row][col] = value;
     setBoard(newBoard);
+    setHintMessage('');
   };
 
   const handlePuzzleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -55,12 +57,28 @@ function App() {
     const newPuzzle = sudokuPuzzles[newIndex];
     setBoard(() => newPuzzle.startingBoard.map(row => [...row]));
     setOriginalPuzzle(() => newPuzzle.startingBoard.map(row => [...row]));
+    setHintMessage('');
   };
 
   const handleReset = () => {
     // Reset to the current puzzle's starting board
     const currentPuzzle = sudokuPuzzles[currentPuzzleIndex];
     setBoard(() => currentPuzzle.startingBoard.map(row => [...row]));
+    setHintMessage('');
+  };
+
+  const handleHint = () => {
+    if (status === 'contradiction') {
+      setHintMessage('Resolve contradictions before requesting a hint.');
+      return;
+    }
+    const hint = getNakedSingleHint(board);
+    if (!hint) {
+      setHintMessage('No Naked Single available.');
+    } else {
+      const { row, col, value } = hint;
+      setHintMessage(`Hint: Row ${row + 1}, Column ${col + 1} = ${value}`);
+    }
   };
 
   return (
@@ -77,8 +95,13 @@ function App() {
             ))}
           </select>
         </div>
-        <button onClick={handleReset} className="reset-button">Reset Puzzle</button>
+        <div className="sudoku-controls">
+          <button onClick={handleReset} className="reset-button">Reset Puzzle</button>
+          <button onClick={handleHint} className="hint-button">Hint</button>
+        </div>
         <div className="status-message">{statusMessage}</div>
+        <div className="hint-message">{hintMessage}</div>
+          <div className="hint-explanation">A Naked Single is a cell that can only contain one possible digit based on Sudoku rules. The hint uses only local constraints and does not guarantee the puzzle is solvable.</div>
         <SudokuBoard board={board} onCellChange={handleCellChange} conflicts={conflicts} />
       </section>
     </main>

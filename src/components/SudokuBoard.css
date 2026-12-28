@@ -65,5 +65,5 @@
 
 /* Selected and conflicting cell - both states visible */
 .conflict.selected {
-  background-color: #a03030;
+  background-color: #a03030 !important;
 }
